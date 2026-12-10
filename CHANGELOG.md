@@ -7,11 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - Add `RabbitMQ.Channels.Set_Prefetch` to limit unacknowledged deliveries per manual-ack consumer ([#6](https://github.com/geewiz/rabbitmq_ada/issues/6)).
 - Add `RabbitMQ.Client.Confirmed_Publisher` for opt-in publisher confirms that distinguish broker acknowledgements, rejections, and unknown outcomes ([#5](https://github.com/geewiz/rabbitmq_ada/issues/5)).
 - Accept typed arguments such as `x-expires` when declaring queues ([#7](https://github.com/geewiz/rabbitmq_ada/issues/7)).
+
+### Changed
+
+- Calls that omit queue arguments still work. Code that depends on the exact `Declare_Queue` subprogram profile must account for the new parameter ([#7](https://github.com/geewiz/rabbitmq_ada/issues/7)).
 
 ## [0.2.0] - 2026-09-30
 
@@ -29,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Parse AMQP URI virtual hosts without including the path separator, preserve an explicitly empty virtual host, and decode percent-encoded names such as `/%2F` ([#1](https://github.com/geewiz/rabbitmq_ada/issues/1)).
 
-[Unreleased]: https://github.com/geewiz/rabbitmq_ada/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/geewiz/rabbitmq_ada/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/geewiz/rabbitmq_ada/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/geewiz/rabbitmq_ada/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/geewiz/rabbitmq_ada/compare/8884fd726f01b797952703a1cfabfad866318d68...3f587173e29138ea1598feb8eac83721474f0d96
