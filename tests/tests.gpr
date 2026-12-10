@@ -9,7 +9,9 @@ project Tests is
 
    for Main use
      ("test_connection.adb", "test_tls_connection.adb", "test_client_urls.adb",
-      "test_prefetch.adb");
+      "test_prefetch.adb", "test_publisher_ack.adb", "test_publisher_nack.adb",
+      "test_publisher_channel_close.adb",
+      "rabbitmq-client-test_confirmation_wait.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use

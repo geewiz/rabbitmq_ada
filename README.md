@@ -19,6 +19,7 @@ The library is structured in two layers:
 - Exception-based error handling
 - Portable across platforms (no platform-specific dependencies)
 - TLS support
+- Opt-in publisher confirms
 
 ## Requirements
 
@@ -66,6 +67,53 @@ This does not change existing consumers or affect auto-ack consumers or
 On a channel where you never call `Set_Prefetch`, the broker default remains
 in effect.
 
+### Publisher confirms
+
+Use `RabbitMQ.Client.Confirmed_Publisher` when you need RabbitMQ to confirm a
+publish. It owns a dedicated connection and channel and confirms one message at
+a time. Do not call it concurrently from multiple Ada tasks. Use a separate
+connection to declare topology or consume messages.
+Existing `Publish` calls do not wait for confirmation.
+
+This example assumes `orders` is an existing exchange with a queue bound to
+`order.created`:
+
+```ada
+with Ada.Text_IO;
+with RabbitMQ.Client;
+with RabbitMQ.Messages;
+
+procedure Send_Order is
+   package Client renames RabbitMQ.Client;
+   Publisher : Client.Confirmed_Publisher;
+begin
+   Client.Connect (Publisher, "amqp://guest:guest@localhost");
+   case Client.Publish_Confirmed
+     (Publisher   => Publisher,
+      Exchange    => "orders",
+      Routing_Key => "order.created",
+      Message     => RabbitMQ.Messages.Persistent_Message ("order-123"),
+      Timeout_Ms  => 5_000)
+   is
+      when Client.Acknowledged =>
+         Ada.Text_IO.Put_Line ("Broker acknowledged the publish");
+      when Client.Rejected =>
+         Ada.Text_IO.Put_Line ("Broker rejected the publish");
+      when Client.Unknown =>
+         Ada.Text_IO.Put_Line ("No confirmation; the message may have arrived");
+   end case;
+end Send_Order;
+```
+
+`Timeout_Ms` bounds the wait for a confirmation, not the socket write.
+`Unknown` closes the publisher. Call `Connect` again before publishing; the
+library does not retry, because retrying can duplicate a message that RabbitMQ
+already accepted.
+
+The confirmed publisher sends non-mandatory messages. RabbitMQ can acknowledge
+a publish even if it routed to no queue. A confirmation does not tell you
+whether a consumer processed the message.
+
 ## Testing
 
 ### Prerequisites
@@ -88,6 +136,26 @@ in effect.
    alr exec -- gprbuild -P tests/tests.gpr
    bin/test_connection
    bin/test_prefetch
+   ```
+
+   To run the publisher-confirm tests against the same broker, first install
+   the queue policy that makes RabbitMQ reject publishes once the test queue
+   holds one message:
+
+   ```bash
+   docker exec rabbitmq-test rabbitmqctl set_policy --apply-to queues \
+     gh5-confirm-capacity '^gh5-confirm-capacity-' \
+     '{"max-length":1,"overflow":"reject-publish"}'
+   bin/test_publisher_ack
+   bin/test_publisher_nack
+   bin/test_publisher_channel_close
+   ```
+
+   Set `RABBITMQ_TEST_PORT` if the test broker is not on port 5672.
+   The scripted timeout and disconnect test needs no broker:
+
+   ```bash
+   bin/rabbitmq-client-test_confirmation_wait
    ```
 
 3. Clean up when done:

@@ -385,21 +385,27 @@ package body RabbitMQ.Connections is
 
    procedure Close (Conn : in out Connection) is
       Reply   : CB.amqp_rpc_reply_t;
-      Ignored : Interfaces.C.int;
-      pragma Unreferenced (Reply, Ignored);
+      pragma Unreferenced (Reply);
    begin
       if Conn.Open and then Conn.State /= null then
          --  Close connection gracefully
          Reply := CB.amqp_connection_close (Conn.State, CB.AMQP_REPLY_SUCCESS);
-         Conn.Open := False;
       end if;
 
+      Abort_Connection (Conn);
+   end Close;
+
+   procedure Abort_Connection (Conn : in out Connection) is
+      Ignored : Interfaces.C.int;
+      pragma Unreferenced (Ignored);
+   begin
       if Conn.State /= null then
          Ignored := CB.amqp_destroy_connection (Conn.State);
-         Conn.State := null;
-         Conn.Socket := null;
       end if;
-   end Close;
+      Conn.State := null;
+      Conn.Socket := null;
+      Conn.Open := False;
+   end Abort_Connection;
 
    ---------------
    -- Get_State --

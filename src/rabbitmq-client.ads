@@ -3,6 +3,7 @@
 
 private with Ada.Finalization;
 with Ada.Strings.Unbounded;
+private with Interfaces;
 
 with RabbitMQ.Channels;
 with RabbitMQ.Connections;
@@ -112,6 +113,29 @@ package RabbitMQ.Client is
       Routing_Key : String;
       Message     : RabbitMQ.Messages.Message);
 
+   --  Owns a dedicated connection and channel. Serialize all operations
+   --  on the same publisher if it is shared between tasks.
+   type Confirmed_Publisher is tagged limited private;
+   type Confirmation_Outcome is (Acknowledged, Rejected, Unknown);
+
+   procedure Connect
+     (Publisher : in out Confirmed_Publisher;
+      URL       : String;
+      TLS       : TLS_Config := No_TLS);
+
+   --  Sends one non-mandatory message. Timeout_Ms bounds only the wait
+   --  for confirmation. Unknown means the broker may have accepted the
+   --  message; no retry is attempted. Reconnect before publishing again
+   --  or Publish_Confirmed raises Connection_Closed.
+   function Publish_Confirmed
+     (Publisher   : in out Confirmed_Publisher;
+      Exchange    : String;
+      Routing_Key : String;
+      Message     : RabbitMQ.Messages.Message;
+      Timeout_Ms  : Positive) return Confirmation_Outcome;
+
+   procedure Close (Publisher : in out Confirmed_Publisher);
+
    ---------------------------------------------------------------------------
    --  Subscription
    ---------------------------------------------------------------------------
@@ -155,5 +179,11 @@ private
    end record;
 
    overriding procedure Finalize (C : in out Connection);
+
+   type Confirmed_Publisher is tagged limited record
+      Conn          : RabbitMQ.Connections.Connection;
+      Channel       : RabbitMQ.Channels.Channel;
+      Last_Sequence : Interfaces.Unsigned_64 := 0;
+   end record;
 
 end RabbitMQ.Client;
