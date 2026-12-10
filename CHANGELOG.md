@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add `RabbitMQ.Channels.Set_Prefetch` to limit unacknowledged deliveries per manual-ack consumer ([#6](https://github.com/geewiz/rabbitmq_ada/issues/6)).
 - Add `RabbitMQ.Client.Confirmed_Publisher` for opt-in publisher confirms that distinguish broker acknowledgements, rejections, and unknown outcomes ([#5](https://github.com/geewiz/rabbitmq_ada/issues/5)).
+- Accept typed arguments such as `x-expires` when declaring queues ([#7](https://github.com/geewiz/rabbitmq_ada/issues/7)).
 
 ## [0.2.0] - 2026-09-30
 

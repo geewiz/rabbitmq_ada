@@ -10,6 +10,7 @@ with RabbitMQ.Connections;
 with RabbitMQ.Consuming;
 with RabbitMQ.Exchanges;
 with RabbitMQ.Messages;
+with RabbitMQ.Queues;
 
 package RabbitMQ.Client is
 
@@ -58,7 +59,8 @@ package RabbitMQ.Client is
       Queue       : String;
       Durable     : Boolean := False;
       Exclusive   : Boolean := False;
-      Auto_Delete : Boolean := False);
+      Auto_Delete : Boolean := False;
+      Arguments   : Queues.Argument_Table := Queues.No_Arguments);
 
    --  Declare a temporary queue with broker-assigned name
    --  Returns the assigned queue name
@@ -66,7 +68,9 @@ package RabbitMQ.Client is
      (C           : Connection;
       Durable     : Boolean := False;
       Exclusive   : Boolean := True;
-      Auto_Delete : Boolean := True) return String;
+      Auto_Delete : Boolean := True;
+      Arguments   : Queues.Argument_Table := Queues.No_Arguments)
+      return String;
 
    --  Declare an exchange
    procedure Declare_Exchange

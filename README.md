@@ -114,6 +114,23 @@ The confirmed publisher sends non-mandatory messages. RabbitMQ can acknowledge
 a publish even if it routed to no queue. A confirmation does not tell you
 whether a consumer processed the message.
 
+### Queue declaration arguments
+
+To let RabbitMQ delete an unused queue after 10 minutes, pass `x-expires` as
+an integer in milliseconds. Given an open `RabbitMQ.Client.Connection` named
+`C`:
+
+```ada
+RabbitMQ.Client.Declare_Queue
+  (C         => C,
+   Queue     => "work",
+   Durable   => True,
+   Arguments => (1 => RabbitMQ.Queues.Field ("x-expires", 600_000)));
+```
+
+`Field` also accepts UTF-8 strings and Booleans. Use the same flags and
+arguments when redeclaring an existing queue after reconnecting.
+
 ## Testing
 
 ### Prerequisites
@@ -136,6 +153,7 @@ whether a consumer processed the message.
    alr exec -- gprbuild -P tests/tests.gpr
    bin/test_connection
    bin/test_prefetch
+   bin/test_queue_arguments
    ```
 
    To run the publisher-confirm tests against the same broker, first install
