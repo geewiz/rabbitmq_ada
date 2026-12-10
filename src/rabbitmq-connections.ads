@@ -79,6 +79,10 @@ package RabbitMQ.Connections is
    --  Safe to call multiple times
    procedure Close (Conn : in out Connection);
 
+   --  Destroy the connection without an AMQP close handshake.
+   --  Do not use any channels opened on this connection before the abort.
+   procedure Abort_Connection (Conn : in out Connection);
+
    --  Get the underlying connection state for use with thin binding
    --  For advanced users who need direct access to C API
    function Get_State
