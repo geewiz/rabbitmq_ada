@@ -9,7 +9,6 @@ with RabbitMQ.Client.Confirmation_Wait;
 with RabbitMQ.Client.URLs;
 with RabbitMQ.Exceptions;
 with RabbitMQ.Publishing;
-with RabbitMQ.Queues;
 
 package body RabbitMQ.Client is
 
@@ -120,7 +119,8 @@ package body RabbitMQ.Client is
       Queue       : String;
       Durable     : Boolean := False;
       Exclusive   : Boolean := False;
-      Auto_Delete : Boolean := False)
+      Auto_Delete : Boolean := False;
+      Arguments   : Queues.Argument_Table := Queues.No_Arguments)
    is
       Info : RabbitMQ.Queues.Queue_Info;
       pragma Unreferenced (Info);
@@ -130,14 +130,17 @@ package body RabbitMQ.Client is
          Name        => Queue,
          Durable     => Durable,
          Exclusive   => Exclusive,
-         Auto_Delete => Auto_Delete);
+         Auto_Delete => Auto_Delete,
+         Arguments   => Arguments);
    end Declare_Queue;
 
    function Declare_Queue
      (C           : Connection;
       Durable     : Boolean := False;
       Exclusive   : Boolean := True;
-      Auto_Delete : Boolean := True) return String
+      Auto_Delete : Boolean := True;
+      Arguments   : Queues.Argument_Table := Queues.No_Arguments)
+      return String
    is
       Info : constant RabbitMQ.Queues.Queue_Info :=
         RabbitMQ.Queues.Declare_Queue
@@ -145,7 +148,8 @@ package body RabbitMQ.Client is
            Name        => "",
            Durable     => Durable,
            Exclusive   => Exclusive,
-           Auto_Delete => Auto_Delete);
+           Auto_Delete => Auto_Delete,
+           Arguments   => Arguments);
    begin
       return Info.Name (1 .. Info.Name_Length);
    end Declare_Queue;
