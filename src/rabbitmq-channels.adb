@@ -117,6 +117,28 @@ package body RabbitMQ.Channels is
       Ch.Number := 0;
    end Close;
 
+   ------------------
+   -- Set_Prefetch --
+   ------------------
+
+   procedure Set_Prefetch (Ch : Channel; Count : Prefetch_Count) is
+      Result : access CB.amqp_basic_qos_ok_t;
+      pragma Unreferenced (Result);
+   begin
+      if not Is_Open (Ch) then
+         raise Exceptions.Channel_Error
+           with "Cannot set prefetch on a closed channel";
+      end if;
+
+      Result := CB.amqp_basic_qos
+        (state          => Ch.Conn_State,
+         channel        => Ch.Number,
+         prefetch_size  => 0,
+         prefetch_count => Interfaces.Unsigned_16 (Count),
+         global         => 0);
+      Check_RPC_Reply (Ch.Conn_State, "Failed to set prefetch");
+   end Set_Prefetch;
+
    --------------------------
    -- Get_Connection_State --
    --------------------------

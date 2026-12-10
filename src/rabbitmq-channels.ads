@@ -13,6 +13,8 @@ package RabbitMQ.Channels is
    --  Channel number type (1-65535, 0 is reserved)
    subtype Channel_Number is Positive range 1 .. 65535;
 
+   subtype Prefetch_Count is Natural range 0 .. 65_535;
+
    --  Open a new channel on a connection
    --  Each channel must have a unique number on the connection
    --  Raises Channel_Error on failure
@@ -31,6 +33,14 @@ package RabbitMQ.Channels is
    --  Close the channel explicitly
    --  Safe to call multiple times
    procedure Close (Ch : in out Channel);
+
+   --  Synchronously set the per-consumer limit on unacknowledged deliveries.
+   --  Call before Start_Consumer; this affects only subsequent manual-ack
+   --  consumers, not existing consumers, auto-ack consumers, or polling.
+   --  Zero requests no client count limit; broker caps still apply.
+   --  The owning connection must remain open. Raises Channel_Error if the
+   --  channel has not been opened or has been closed locally.
+   procedure Set_Prefetch (Ch : Channel; Count : Prefetch_Count);
 
    --  Get the underlying connection state for use with thin binding
    --  For advanced users who need direct access to C API

@@ -51,6 +51,21 @@ download the `librabbitmq` dependency.
 
 See the `examples/` directory for usage examples.
 
+### Consumer prefetch
+
+To limit unacknowledged deliveries for a manual-ack consumer, set prefetch
+on the open channel before calling `RabbitMQ.Consuming.Start_Consumer`:
+
+```ada
+RabbitMQ.Channels.Set_Prefetch (Ch, Count => 1);
+```
+
+Each manual-ack consumer started afterward on that channel gets its own limit.
+This does not change existing consumers or affect auto-ack consumers or
+`Get_Message`. Pass `0` to request no count limit, subject to broker limits.
+On a channel where you never call `Set_Prefetch`, the broker default remains
+in effect.
+
 ## Testing
 
 ### Prerequisites
@@ -69,8 +84,10 @@ See the `examples/` directory for usage examples.
 2. Wait a few seconds for RabbitMQ to start, then build and run the tests:
 
    ```bash
-   gprbuild -P tests/tests.gpr
+   alr build
+   alr exec -- gprbuild -P tests/tests.gpr
    bin/test_connection
+   bin/test_prefetch
    ```
 
 3. Clean up when done:

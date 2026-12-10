@@ -8,7 +8,8 @@ project Tests is
    for Create_Missing_Dirs use "True";
 
    for Main use
-     ("test_connection.adb", "test_tls_connection.adb", "test_client_urls.adb");
+     ("test_connection.adb", "test_tls_connection.adb", "test_client_urls.adb",
+      "test_prefetch.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
