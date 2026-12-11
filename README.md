@@ -29,6 +29,10 @@ The library is structured in two layers:
   - Fedora/CentOS/RHEL: `sudo dnf install librabbitmq-devel`
   - OpenSUSE: `sudo zypper install librabbitmq-devel`
 
+Password-protected TLS client keys require librabbitmq 0.11 or later. Ubuntu
+22.04's stock package supports plain AMQP and TLS without a password-protected
+client key.
+
 ## Installation
 
 Using [Alire](https://alire.ada.dev/):

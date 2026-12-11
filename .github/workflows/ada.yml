@@ -1,0 +1,25 @@
+name: Ada CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: alire-project/setup-alire@v6
+        with:
+          version: '2.1.1'
+
+      - name: Install RabbitMQ C client development package
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes librabbitmq-dev
+          dpkg-query --show librabbitmq-dev
+
+      - name: Run broker-free tests
+        run: tests/run.sh
