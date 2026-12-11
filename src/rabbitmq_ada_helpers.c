@@ -9,8 +9,21 @@
 #include <sys/time.h>
 #endif
 
+#include <stddef.h>
+
+#ifdef __has_include
+#if __has_include(<rabbitmq-c/ssl_socket.h>)
+#define RABBITMQ_ADA_NAMESPACED_HEADERS
+#endif
+#endif
+
+#ifdef RABBITMQ_ADA_NAMESPACED_HEADERS
+#include <rabbitmq-c/amqp.h>
+#include <rabbitmq-c/ssl_socket.h>
+#else
 #include <amqp.h>
-#include <amqp_tcp_socket.h>
+#include <amqp_ssl_socket.h>
+#endif
 
 /* Wrapper for amqp_login with PLAIN authentication */
 amqp_rpc_reply_t rabbitmq_ada_login_plain(
@@ -34,4 +47,18 @@ int rabbitmq_ada_wait_frame(amqp_connection_state_t state,
         .tv_usec = timeout_us % 1000000
     };
     return amqp_simple_wait_frame_noblock(state, frame, &timeout);
+}
+
+int rabbitmq_ada_set_client_key(amqp_socket_t *socket, const char *cert,
+                                const char *key, const char *password)
+{
+    if (password != NULL) {
+#if AMQP_VERSION >= AMQP_VERSION_CODE(0, 11, 0, 0)
+        amqp_ssl_socket_set_key_passwd(socket, password);
+#else
+        return AMQP_STATUS_UNSUPPORTED;
+#endif
+    }
+
+    return amqp_ssl_socket_set_key(socket, cert, key);
 }

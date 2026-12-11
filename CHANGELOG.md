@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix linking executables that use publisher confirms against Ubuntu 22.04's stock librabbitmq. Report when librabbitmq does not support password-protected TLS client keys ([#11](https://github.com/geewiz/rabbitmq_ada/issues/11)).
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

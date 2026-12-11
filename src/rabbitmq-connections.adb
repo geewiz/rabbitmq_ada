@@ -12,6 +12,15 @@ package body RabbitMQ.Connections is
    use type CB.amqp_response_type_enum;
    use type SU.Unbounded_String;
 
+   function Set_Client_Key
+     (Socket   : access CB.amqp_socket_t_u;
+      Cert     : Interfaces.C.Strings.chars_ptr;
+      Key      : Interfaces.C.Strings.chars_ptr;
+      Password : Interfaces.C.Strings.chars_ptr) return Interfaces.C.int
+   with Import => True,
+        Convention => C,
+        External_Name => "rabbitmq_ada_set_client_key";
+
    --  Helper to convert Ada String to C string
    function To_C (S : String) return Interfaces.C.Strings.chars_ptr
      renames Interfaces.C.Strings.New_String;
@@ -272,29 +281,32 @@ package body RabbitMQ.Connections is
       if TLS.Client_Cert /= SU.Null_Unbounded_String
         and then TLS.Client_Key /= SU.Null_Unbounded_String
       then
-         --  Set key password first if provided
-         if TLS.Key_Password /= SU.Null_Unbounded_String then
-            declare
-               C_Passwd : Interfaces.C.Strings.chars_ptr :=
-                 To_C (SU.To_String (TLS.Key_Password));
-            begin
-               CB.amqp_ssl_socket_set_key_passwd (Conn.Socket, C_Passwd);
-               Interfaces.C.Strings.Free (C_Passwd);
-            end;
-         end if;
-
          declare
-            C_Cert : Interfaces.C.Strings.chars_ptr :=
+            C_Cert   : Interfaces.C.Strings.chars_ptr :=
               To_C (SU.To_String (TLS.Client_Cert));
-            C_Key  : Interfaces.C.Strings.chars_ptr :=
+            C_Key    : Interfaces.C.Strings.chars_ptr :=
               To_C (SU.To_String (TLS.Client_Key));
+            C_Passwd : Interfaces.C.Strings.chars_ptr :=
+              Interfaces.C.Strings.Null_Ptr;
          begin
-            Status := CB.amqp_ssl_socket_set_key (Conn.Socket, C_Cert, C_Key);
+            if TLS.Key_Password /= SU.Null_Unbounded_String then
+               C_Passwd := To_C (SU.To_String (TLS.Key_Password));
+            end if;
+
+            Status := Set_Client_Key (Conn.Socket, C_Cert, C_Key, C_Passwd);
+            Interfaces.C.Strings.Free (C_Passwd);
             Interfaces.C.Strings.Free (C_Cert);
             Interfaces.C.Strings.Free (C_Key);
             if Status /= 0 then
                Destroy_Connection;
                Cleanup;
+               if Status = CB.amqp_status_enum_u_AMQP_STATUS_UNSUPPORTED
+                 and then TLS.Key_Password /= SU.Null_Unbounded_String
+               then
+                  raise Exceptions.SSL_Error
+                    with "Installed librabbitmq does not support "
+                    & "password-protected TLS client keys";
+               end if;
                raise Exceptions.SSL_Error
                  with "Failed to set client certificate/key";
             end if;
