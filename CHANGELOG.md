@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Accept literal connection fields for confirmed publishers using plain AMQP ([#13](https://github.com/geewiz/rabbitmq_ada/issues/13)).
+
 ## [0.3.1] - 2026-12-11
 
 ### Fixed

@@ -11,6 +11,7 @@ project Tests is
      ("test_connection.adb", "test_tls_connection.adb", "test_client_urls.adb",
       "test_prefetch.adb", "test_publisher_ack.adb", "test_publisher_nack.adb",
       "test_publisher_channel_close.adb",
+      "test_publisher_connection_fields.adb",
       "rabbitmq-client-test_confirmation_wait.adb",
       "test_queue_arguments.adb");
 

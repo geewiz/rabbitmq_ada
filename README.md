@@ -109,6 +109,11 @@ begin
 end Send_Order;
 ```
 
+For AMQP without TLS, you can pass `Host`, `Port`, `User`, `Password`, and
+`Virtual_Host` directly to `Client.Connect`. Pass credentials and the virtual
+host as literal strings, not URL-encoded values. For TLS, use the `amqps://`
+URL overload.
+
 `Timeout_Ms` bounds the wait for a confirmation, not the socket write.
 `Unknown` closes the publisher. Call `Connect` again before publishing; the
 library does not retry, because retrying can duplicate a message that RabbitMQ
@@ -171,6 +176,17 @@ arguments when redeclaring an existing queue after reconnecting.
    bin/test_publisher_ack
    bin/test_publisher_nack
    bin/test_publisher_channel_close
+   ```
+
+   To test a confirmed publish with a literal `@` in the password, create a
+   dedicated user and virtual host on the disposable broker:
+
+   ```bash
+   docker exec rabbitmq-test rabbitmqctl add_vhost gh13-confirms
+   docker exec rabbitmq-test rabbitmqctl add_user gh13-publisher 'p@ss'
+   docker exec rabbitmq-test rabbitmqctl set_permissions -p gh13-confirms \
+     gh13-publisher '^$' '^amq\.direct$' '^$'
+   bin/test_publisher_connection_fields
    ```
 
    Set `RABBITMQ_TEST_PORT` if the test broker is not on port 5672.
