@@ -127,6 +127,15 @@ package RabbitMQ.Client is
       URL       : String;
       TLS       : TLS_Config := No_TLS);
 
+   --  Connect over plain AMQP, without URL parsing or decoding.
+   procedure Connect
+     (Publisher    : in out Confirmed_Publisher;
+      Host         : String;
+      Port         : Natural;
+      User         : String;
+      Password     : String;
+      Virtual_Host : String);
+
    --  Sends one non-mandatory message. Timeout_Ms bounds only the wait
    --  for confirmation. Unknown means the broker may have accepted the
    --  message; no retry is attempted. Reconnect before publishing again

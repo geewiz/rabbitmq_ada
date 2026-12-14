@@ -240,14 +240,9 @@ package body RabbitMQ.Client is
          Message     => Message);
    end Publish;
 
-   procedure Connect
-     (Publisher : in out Confirmed_Publisher;
-      URL       : String;
-      TLS       : TLS_Config := No_TLS)
+   procedure Open_Confirmation_Channel (Publisher : in out Confirmed_Publisher)
    is
    begin
-      Close (Publisher);
-      Open_URL_Connection (Conn => Publisher.Conn, URL => URL, TLS => TLS);
       Channels.Open (Publisher.Channel, Publisher.Conn);
 
       if CB.amqp_confirm_select
@@ -256,9 +251,44 @@ package body RabbitMQ.Client is
         = null
       then
          raise Exceptions.Channel_Error
-           with "Failed to enable publisher confirms";
+            with "Failed to enable publisher confirms";
       end if;
       Publisher.Last_Sequence := 0;
+   end Open_Confirmation_Channel;
+
+   procedure Connect
+     (Publisher : in out Confirmed_Publisher;
+      URL       : String;
+      TLS       : TLS_Config := No_TLS)
+   is
+   begin
+      Close (Publisher);
+      Open_URL_Connection (Conn => Publisher.Conn, URL => URL, TLS => TLS);
+      Open_Confirmation_Channel (Publisher);
+   exception
+      when others =>
+         Connections.Abort_Connection (Publisher.Conn);
+         raise;
+   end Connect;
+
+   procedure Connect
+     (Publisher    : in out Confirmed_Publisher;
+      Host         : String;
+      Port         : Natural;
+      User         : String;
+      Password     : String;
+      Virtual_Host : String)
+   is
+   begin
+      Close (Publisher);
+      Connections.Connect
+        (Conn         => Publisher.Conn,
+         Host         => Host,
+         Port         => Port,
+         User         => User,
+         Password     => Password,
+         Virtual_Host => Virtual_Host);
+      Open_Confirmation_Channel (Publisher);
    exception
       when others =>
          Connections.Abort_Connection (Publisher.Conn);
