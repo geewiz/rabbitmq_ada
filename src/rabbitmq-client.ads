@@ -136,6 +136,18 @@ package RabbitMQ.Client is
       Password     : String;
       Virtual_Host : String);
 
+   --  Explicitly declare an exchange on the publisher's connection.
+   --  A declaration RPC error is propagated. Reconnect before publishing
+   --  again.
+   procedure Declare_Exchange
+     (Publisher   : in out Confirmed_Publisher;
+      Exchange    : String;
+      Kind        : String := RabbitMQ.Exchanges.Direct;
+      Durable     : Boolean := False;
+      Auto_Delete : Boolean := False;
+      Passive     : Boolean := False;
+      Internal    : Boolean := False);
+
    --  Sends one non-mandatory message. Timeout_Ms bounds only the wait
    --  for confirmation. Unknown means the broker may have accepted the
    --  message; no retry is attempted. Reconnect before publishing again

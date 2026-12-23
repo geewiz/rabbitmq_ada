@@ -422,6 +422,40 @@ package body RabbitMQ.Client is
       return Result;
    end Read_Confirmation_Event;
 
+   procedure Require_Open_Connection (Publisher : Confirmed_Publisher) is
+   begin
+      if not Connections.Is_Open (Publisher.Conn) then
+         raise Exceptions.Connection_Closed
+           with "Confirmed publisher is not connected";
+      end if;
+   end Require_Open_Connection;
+
+   procedure Declare_Exchange
+     (Publisher   : in out Confirmed_Publisher;
+      Exchange    : String;
+      Kind        : String := RabbitMQ.Exchanges.Direct;
+      Durable     : Boolean := False;
+      Auto_Delete : Boolean := False;
+      Passive     : Boolean := False;
+      Internal    : Boolean := False)
+   is
+   begin
+      Require_Open_Connection (Publisher);
+
+      RabbitMQ.Exchanges.Declare_Exchange
+        (Ch          => Publisher.Channel,
+         Name        => Exchange,
+         Kind        => Kind,
+         Passive     => Passive,
+         Durable     => Durable,
+         Auto_Delete => Auto_Delete,
+         Internal    => Internal);
+   exception
+      when Exceptions.Protocol_Error | Exceptions.RabbitMQ_Error =>
+         Connections.Abort_Connection (Publisher.Conn);
+         raise;
+   end Declare_Exchange;
+
    function Publish_Confirmed
      (Publisher   : in out Confirmed_Publisher;
       Exchange    : String;
@@ -445,10 +479,7 @@ package body RabbitMQ.Client is
             Remaining => Remaining);
       end Read_Event;
    begin
-      if not Connections.Is_Open (Publisher.Conn) then
-         raise Exceptions.Connection_Closed
-           with "Confirmed publisher is not connected";
-      end if;
+      Require_Open_Connection (Publisher);
 
       if Sequence = Interfaces.Unsigned_64'Last then
          raise Exceptions.Channel_Error

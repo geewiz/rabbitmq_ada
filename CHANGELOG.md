@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Added
+
+- Allow confirmed publishers to declare exchanges explicitly on their own connection ([#15](https://github.com/geewiz/rabbitmq_ada/issues/15)).
+
 ## [0.4.0] - 2026-12-13
 
 ### Added
@@ -47,7 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Parse AMQP URI virtual hosts without including the path separator, preserve an explicitly empty virtual host, and decode percent-encoded names such as `/%2F` ([#1](https://github.com/geewiz/rabbitmq_ada/issues/1)).
 
-[Unreleased]: https://github.com/geewiz/rabbitmq_ada/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/geewiz/rabbitmq_ada/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/geewiz/rabbitmq_ada/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/geewiz/rabbitmq_ada/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/geewiz/rabbitmq_ada/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/geewiz/rabbitmq_ada/compare/v0.2.0...v0.3.0
