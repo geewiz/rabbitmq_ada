@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Allow confirmed publishers to declare exchanges explicitly on their own connection ([#15](https://github.com/geewiz/rabbitmq_ada/issues/15)).
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

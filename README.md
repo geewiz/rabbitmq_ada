@@ -76,15 +76,18 @@ in effect.
 Use `RabbitMQ.Client.Confirmed_Publisher` when you need RabbitMQ to confirm a
 publish. It owns a dedicated connection and channel and confirms one message at
 a time. Do not call it concurrently from multiple Ada tasks. Use a separate
-connection to declare topology or consume messages.
+connection for queues, bindings, and consumers.
 Existing `Publish` calls do not wait for confirmation.
 
-This example assumes `orders` is an existing exchange with a queue bound to
-`order.created`:
+This example explicitly declares a durable topic exchange named `orders`.
+If the exchange is already provisioned, omit `Declare_Exchange`;
+`Publish_Confirmed` never declares exchanges. To route the message to a queue,
+bind that queue to `orders` with a binding key that matches `order.created`.
 
 ```ada
 with Ada.Text_IO;
 with RabbitMQ.Client;
+with RabbitMQ.Exchanges;
 with RabbitMQ.Messages;
 
 procedure Send_Order is
@@ -92,6 +95,12 @@ procedure Send_Order is
    Publisher : Client.Confirmed_Publisher;
 begin
    Client.Connect (Publisher, "amqp://guest:guest@localhost");
+   Client.Declare_Exchange
+     (Publisher => Publisher,
+      Exchange  => "orders",
+      Kind      => RabbitMQ.Exchanges.Topic,
+      Durable   => True);
+
    case Client.Publish_Confirmed
      (Publisher   => Publisher,
       Exchange    => "orders",
@@ -118,6 +127,10 @@ URL overload.
 `Unknown` closes the publisher. Call `Connect` again before publishing; the
 library does not retry, because retrying can duplicate a message that RabbitMQ
 already accepted.
+
+If a declaration conflicts with an existing exchange, `Declare_Exchange`
+raises `RabbitMQ.Exceptions.Protocol_Error`. Call `Connect` again before
+publishing.
 
 The confirmed publisher sends non-mandatory messages. RabbitMQ can acknowledge
 a publish even if it routed to no queue. A confirmation does not tell you
@@ -176,6 +189,7 @@ arguments when redeclaring an existing queue after reconnecting.
    bin/test_publisher_ack
    bin/test_publisher_nack
    bin/test_publisher_channel_close
+   bin/test_publisher_declare_exchange
    ```
 
    To test a confirmed publish with a literal `@` in the password, create a
